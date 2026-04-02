@@ -6,7 +6,7 @@
 
 A lightweight ComfyUI extension that lets you hide **any node** on the canvas behind a stylish spoiler overlay. Hover over the node to reveal it — perfect for keeping your workspace clean while working on complex workflows.
 
-![Preview](assets/preview.jpg)
+<img width="1231" height="643" alt="изображение" src="https://github.com/user-attachments/assets/58c3660f-5b83-4102-8b07-19abee76dcdb" />
 
 ![Version](https://img.shields.io/badge/version-1.0.0-blue)
 
