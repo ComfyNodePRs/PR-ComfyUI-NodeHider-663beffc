@@ -1,0 +1,14 @@
+[project]
+name = "ComfyUI-NodeHider"
+description = "Universal node hiding extension for ComfyUI. Hide any node on the canvas with a stylish spoiler overlay that disappears on hover."
+version = "1.0.0"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+
+[project.urls]
+Repository = "https://github.com/bananasss00/ComfyUI-NodeHider"
+
+[tool.comfy]
+PublisherId = "bananasss00"
+DisplayName = "ComfyUI-NodeHider"
+Icon = "🙈"
