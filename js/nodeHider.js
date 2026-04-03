@@ -1,7 +1,5 @@
 import { app } from "../../scripts/app.js";
 
-const NODE_TITLE_HEIGHT = LiteGraph?.NODE_TITLE_HEIGHT ?? 30;
-const SPOILER_PADDING = 3;
 const PATTERN_SIZE = 40;
 const PATTERN_LINE_WIDTH = 10;
 
@@ -87,43 +85,88 @@ function suppressCanvasPreviews(widgets, suppressed) {
 }
 
 /**
- * Draws the spoiler overlay on top of the node.
- * LiteGraph has already translated the context so (0, 0) is the node's top-left corner.
+ * Draws the spoiler overlay covering everything below the visible slots.
  */
 function drawSpoilerOverlay(node, ctx) {
     const [w, h] = node.size;
-    const th = NODE_TITLE_HEIGHT;
-    const pad = SPOILER_PADDING;
+    let startY = -1;
+
+    // Primary method: Find the exact Y coordinate where the first widget is drawn
+    if (node.widgets && node.widgets.length > 0) {
+        for (const widget of node.widgets) {
+            if (typeof widget.last_y === "number" && widget.last_y >= 0) {
+                // Shift up by a tiny amount to cover the padding gap perfectly
+                startY = Math.max(0, widget.last_y - 2);
+                break;
+            }
+        }
+    }
+
+    // Fallback method: Calculate based strictly on visible slots
+    if (startY === -1) {
+        let visibleInputs = 0;
+        if (node.inputs) {
+            for (const inp of node.inputs) {
+                if (!inp.hidden) visibleInputs++;
+            }
+        }
+        
+        let visibleOutputs = 0;
+        if (node.outputs) {
+            for (const out of node.outputs) {
+                if (!out.hidden) visibleOutputs++;
+            }
+        }
+
+        const slotHeight = LiteGraph?.NODE_SLOT_HEIGHT ?? 20;
+        startY = Math.max(visibleInputs, visibleOutputs) * slotHeight;
+        
+        if (startY > 0) {
+            startY += 4;
+        }
+    }
+
+    if (startY >= h) {
+        startY = Math.max(0, h - 10);
+    }
+
+    const spoilerHeight = h - startY;
+    if (spoilerHeight <= 0) return;
 
     ctx.save();
 
-    // Background pattern
+    // Fill background
     ctx.fillStyle = createSpoilerPattern(ctx);
     ctx.beginPath();
+    
     if (ctx.roundRect) {
-        ctx.roundRect(-pad, -th - pad, w + pad * 2, h + th + pad * 2, 8);
+        ctx.roundRect(0, startY, w, spoilerHeight, [0, 0, 8, 8]);
     } else {
-        ctx.rect(-pad, -th - pad, w + pad * 2, h + th + pad * 2);
+        ctx.rect(0, startY, w, spoilerHeight);
     }
     ctx.fill();
 
-    // Border
+    // Outline
     ctx.lineWidth = 2;
     ctx.strokeStyle = "#000000";
     ctx.stroke();
 
-    // Text labels
-    const centerY = (h - th) / 2;
+    // Labels
+    const centerY = startY + (spoilerHeight / 2);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 20px Arial";
-    ctx.fillText("SPOILER", w / 2, centerY - 10);
-
-    ctx.fillStyle = "#aaaaaa";
-    ctx.font = "12px Arial";
-    ctx.fillText("Hover to reveal", w / 2, centerY + 15);
+    
+    if (spoilerHeight > 50) {
+        ctx.fillText("SPOILER", w / 2, centerY - 10);
+        ctx.fillStyle = "#aaaaaa";
+        ctx.font = "12px Arial";
+        ctx.fillText("Hover to reveal", w / 2, centerY + 15);
+    } else if (spoilerHeight > 20) {
+        ctx.fillText("SPOILER", w / 2, centerY);
+    }
 
     ctx.restore();
 }
